@@ -1,0 +1,26 @@
+////////////
+#include <QTcpSocket>
+QTcpSocket socket;
+socket.connectToHost(TCP_URL, TCP_PORT);
+
+if ( !socket.waitForConnected(TCP_TIMEOUT) ) {
+     qDebug() << "Error Connecting:" << TCP_URL << ":" << TCP_PORT << socket.error() << socket.errorString();
+    return false;
+}
+
+socket.write("");
+
+auto isReady = false;
+
+do {
+    if (!socket.waitForReadyRead(TCP_TIMEOUT)) {
+        qDebug() << "Error waiting for read:" << socket.error() << "," << socket.errorString();
+        return false;
+    }
+
+} while(!isReady);
+
+
+
+typedef QPair<QString, QString> QStringPair;
+typedef QList<QStringPair> QPairList;

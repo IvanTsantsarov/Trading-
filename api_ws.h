@@ -1,12 +1,36 @@
-#ifndef API_H
-#define API_H
+#ifndef API_WS_H
+#define API_WS_H
 
-class Api
+#include <QWebSocket>
+
+class MainWindow;
+
+class ApiWS : public QWebSocket
 {
-public:
-    Api();
+    Q_OBJECT
 
-    bool init();
+    MainWindow* mMainWindow = NULL;
+
+    void request(const QString& jsonRequest);
+
+    typedef enum{
+        Invalid,
+        Pairs,
+        Table1,
+        Table2
+    }RequestType;
+
+    RequestType mRequestType = Invalid;
+
+public:
+
+    ApiWS(MainWindow* mainWindow);
+    void run();
+
+private slots:
+    void socketConnected();
+    void socketDisconnected();
+    void onMessage(QString message);
 };
 
-#endif // API_H
+#endif // API_WS_H
