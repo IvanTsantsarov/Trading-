@@ -3,7 +3,7 @@
 #include <QNetworkRequest>
 #include <QJsonDocument>
 #include <QJsonArray>
-#include <QPair>
+#include <QJsonObject>
 
 #include "mainwindow.h"
 #include "defines.h"
@@ -66,7 +66,8 @@ void ApiRest::onError(QNetworkReply::NetworkError code)
 void ApiRest::onReplyFinished()
 {
     if (mReply->error() != QNetworkReply::NoError) {
-        mMainWindow->setStatus( "Request failed:" + mReply->errorString() );
+        qDebug() << "REST:Request failed:" << mReply->errorString();
+        mMainWindow->setStatus( "REST:Network failure!" );
         mReply->deleteLater();
         return;
     }
@@ -78,7 +79,8 @@ void ApiRest::onReplyFinished()
     QJsonDocument jsonDoc = QJsonDocument::fromJson(responseData, &parseError);
 
     if (parseError.error != QJsonParseError::NoError && jsonDoc.isObject()) {
-        mMainWindow->setStatus( "Failed to parse JSON:" + parseError.errorString() );
+        qDebug() << "REST:Failed to parse JSON:" << parseError.errorString();
+        mMainWindow->setStatus( "REST:JSON parse error!" );
         return;
     }
 
@@ -87,14 +89,21 @@ void ApiRest::onReplyFinished()
 
     QJsonArray data = json["data"].toArray();
 
-    // Extract instFamily values from all the instruments
-    QMap<QString, int> map;
+    // Make pairs map
+    Pairs pairs;
     foreach( QJsonValue val, data) {
         QString pair = val["instFamily"].toString();
-        map[pair]++;
+
+        // if pair key not exist - create a new list
+        if( !pairs.contains(pair) ) {
+            pairs[pair] = QStringList();
+        }
+
+        // append instrument to the list
+        pairs[pair].append(val["instId"].toString());
     }
 
-    mMainWindow->onPairs( map.keys() );
+    mMainWindow->onPairs( pairs );
 }
 
 

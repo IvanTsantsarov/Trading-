@@ -1,8 +1,12 @@
+#include <QJsonDocument>
+#include <QJsonArray>
+#include <QJsonObject>
+#include <QDebug>
 
 #include "defines.h"
 #include "api_ws.h"
 #include "mainwindow.h"
-#include <QDebug>
+
 
 
 // https://www.okx.com/docs-v5/en/?shell#overview-websocket-login
@@ -23,7 +27,6 @@
 
 
 // Step 2
-// Request:
 /*
 {
     "id": "1512", - provided by me and returned in responce (eg RequestType)
@@ -35,14 +38,30 @@
         }
 ]
 }
+
+// Step 3
+// Prices:
+// https://www.okx.com/docs-v5/en/#order-book-trading-market-data-ws-tickers-channel
+
+{
+  "id": "1512", --> My ID of the request
+  "op": "subscribe",
+  "args": [
+    {
+      "channel": "tickers",
+      "instId": "BTC-USDT" --> selected pair
+    }
+  ]
+}
+
 */
 
 
 ApiWS::ApiWS(MainWindow *mainWindow) :
     mMainWindow(mainWindow)
 {
-    connect( this, SIGNAL(connected()), this, SLOT(socketConnected()) );
-    connect( this, SIGNAL(disconnected()), this, SLOT(socketDisconnected()) );
+    connect( this, &QWebSocket::connected, this, &ApiWS::socketConnected );
+    connect( this, &QWebSocket::disconnected, this, &ApiWS::socketDisconnected );
 }
 
 void ApiWS::run()
@@ -51,17 +70,38 @@ void ApiWS::run()
 }
 
 
-void ApiWS::request(const QString &jsonRequest)
+// https://www.okx.com/docs-v5/en/#order-book-trading-market-data-ws-tickers-channel
+bool ApiWS::requestInstrument(const QString& instrument, bool subscribe)
 {
+    QString channel = "tickers";
+    RequestType type = Instrument;
+
+    QString jsonRequest = QString(
+    " \"{ "
+        "id\": \"%1\","
+        "\"op\": \"%2\","
+        "\"args\": ["
+        "{"
+            "\"channel\": \"%3\","
+            "\"instId\": \"%4\""
+    "}]}")
+    .arg(type)
+    .arg(subscribe ? "subscribee" : "unsubscribe")
+    .arg(channel).arg(instrument);
+
     sendTextMessage(jsonRequest);
+    return true;
 }
+
+
+//////////////////////////////////////////////////////////////////////////////////////////////////
+/// Slots
+//////////////////////////////////////////////////////////////////////////////////////////////////
 
 void ApiWS::socketConnected()
 {
     mMainWindow->onConnectedWS();
-
-    connect(this, SIGNAL(textMessageReceived(QString)),
-            this, SLOT(onMessage(QString)));
+    connect(this, &QWebSocket::textMessageReceived, this, &ApiWS::onMessage );
 }
 
 void ApiWS::socketDisconnected()
@@ -69,7 +109,19 @@ void ApiWS::socketDisconnected()
     mMainWindow->onDisconnectedWS();
 }
 
-void ApiWS::onMessage(QString message)
+void ApiWS::onMessage(QString msg)
 {
+    QJsonParseError parseError;
+    QJsonDocument jsonDoc = QJsonDocument::fromJson(msg.toUtf8(), &parseError);
+
+    if (parseError.error != QJsonParseError::NoError && jsonDoc.isObject()) {
+        qDebug() << "WS:Failed to parse JSON:" << parseError.errorString();
+        mMainWindow->setStatus( "WS:JSon parse failed!" );
+        return;
+    }
+
+    auto json = jsonDoc.object();
+
+
 
 }

@@ -27,7 +27,17 @@
          </widget>
         </item>
         <item>
-         <widget class="QComboBox" name="comboPairs"/>
+         <widget class="QComboBox" name="comboPairs">
+          <property name="sizePolicy">
+           <sizepolicy hsizetype="MinimumExpanding" vsizetype="Fixed">
+            <horstretch>0</horstretch>
+            <verstretch>0</verstretch>
+           </sizepolicy>
+          </property>
+          <property name="placeholderText">
+           <string>Press Connect ---&gt;</string>
+          </property>
+         </widget>
         </item>
         <item>
          <spacer name="horizontalSpacer">
@@ -55,7 +65,11 @@
        </layout>
       </item>
       <item>
-       <widget class="QTableWidget" name="table1"/>
+       <widget class="QTableWidget" name="table1">
+        <property name="editTriggers">
+         <set>QAbstractItemView::EditTrigger::NoEditTriggers</set>
+        </property>
+       </widget>
       </item>
       <item>
        <widget class="QTableWidget" name="table2"/>

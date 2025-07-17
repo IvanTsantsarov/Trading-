@@ -11,14 +11,14 @@ class ApiWS : public QWebSocket
 
     MainWindow* mMainWindow = NULL;
 
-    void request(const QString& jsonRequest);
-
     typedef enum{
         Invalid,
-        Pairs,
-        Table1,
+        List,
+        Instrument,
         Table2
     }RequestType;
+
+    bool requestInstrument(const QString &instrument, bool subscribe);
 
     RequestType mRequestType = Invalid;
 
@@ -30,7 +30,7 @@ public:
 private slots:
     void socketConnected();
     void socketDisconnected();
-    void onMessage(QString message);
+    void onMessage(QString msg);
 };
 
 #endif // API_WS_H

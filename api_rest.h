@@ -2,7 +2,6 @@
 #define API_REST_H
 
 #include <QObject>
-#include <QJsonObject>
 #include <QNetworkReply>
 #include <QUrlQuery>
 

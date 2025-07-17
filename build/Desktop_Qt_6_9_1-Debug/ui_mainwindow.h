@@ -60,6 +60,11 @@ public:
 
         comboPairs = new QComboBox(centralwidget);
         comboPairs->setObjectName("comboPairs");
+        QSizePolicy sizePolicy(QSizePolicy::Policy::MinimumExpanding, QSizePolicy::Policy::Fixed);
+        sizePolicy.setHorizontalStretch(0);
+        sizePolicy.setVerticalStretch(0);
+        sizePolicy.setHeightForWidth(comboPairs->sizePolicy().hasHeightForWidth());
+        comboPairs->setSizePolicy(sizePolicy);
 
         horizontalLayout->addWidget(comboPairs);
 
@@ -78,6 +83,7 @@ public:
 
         table1 = new QTableWidget(centralwidget);
         table1->setObjectName("table1");
+        table1->setEditTriggers(QAbstractItemView::EditTrigger::NoEditTriggers);
 
         verticalLayout->addWidget(table1);
 
@@ -103,6 +109,7 @@ public:
     {
         MainWindow->setWindowTitle(QCoreApplication::translate("MainWindow", "OKX Info", nullptr));
         label->setText(QCoreApplication::translate("MainWindow", "Pairs:", nullptr));
+        comboPairs->setPlaceholderText(QCoreApplication::translate("MainWindow", "Press Connect --->", nullptr));
         btnConnect->setText(QCoreApplication::translate("MainWindow", "Connect", nullptr));
     } // retranslateUi
 

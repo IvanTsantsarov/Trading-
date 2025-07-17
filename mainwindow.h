@@ -14,6 +14,8 @@ class QTableWidget;
 class ApiWS;
 class ApiRest;
 
+typedef QMap<QString, QStringList> Pairs;
+
 class MainWindow : public QMainWindow
 {
     Q_OBJECT
@@ -24,19 +26,36 @@ class MainWindow : public QMainWindow
     ApiRest* mApiRest = NULL;
     ApiWS* mApiWS = NULL;
 
+    Pairs mPairs;
 
     int mTable1Columns, mTable2Columns;
 
     int initTable(QTableWidget* table, const QString& header);
     void setStatus(const QString& txt);
 
+    void setTableItem(QTableWidget* table, int row, int col, const QString& txt, bool isMultiline);
+    void setTableItem1(int row, int col, const QString& txt, bool isMultiline = false);
+    void setTableItem2(int row, int col, const QString& txt, bool isMultiline = false);
+
+
 protected:
     void onConnectedWS();
     void onDisconnectedWS();
     void onError(const QString& err);
-    void onPairs(const QStringList& ls);
-    void onTable1(const QStringList& ls);
-    void onTable2(const QStringList& ls);
+    void onPairs(Pairs pairs);
+
+    void onTable1(const QString &instrument,
+                  const QString &bestBidQty,
+                  const QString &bestBid,
+                  const QString &price,
+                  const QString &bestAsk,
+                  const QString &bestAskQty);
+
+    void onTable2(const QString& bidQty,
+                  const QString& bidPrice,
+                  const QString& askPrice,
+                  const QString& askQty
+                  );
 
 public:
     MainWindow(QWidget *parent = nullptr);
@@ -44,6 +63,8 @@ public:
 
 private slots:
     void on_btnConnect_toggled(bool checked);
+
+    void on_comboPairs_currentTextChanged(const QString &pairName);
 
 private:
     Ui::MainWindow *ui;
