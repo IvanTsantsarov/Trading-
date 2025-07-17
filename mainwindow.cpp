@@ -16,6 +16,9 @@ MainWindow::MainWindow(QWidget *parent)
 {
     // init UI
     ui->setupUi(this);
+
+    setWindowIcon( QIcon(":/res/icon.svg") );
+
     mTable1Columns = initTable( ui->table1, "Instrument,Best BID Qty,Best BID,Market price,Best ASK,Best ASK Qty" );
     mTable2Columns = initTable( ui->table2, "BID Quantity, BID Price, ASK Price, ASK Quantity" );
 

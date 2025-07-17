@@ -1,0 +1,6 @@
+<RCC>
+    <qresource prefix="/">
+        <file>res/okx.svg</file>
+        <file>res/icon.svg</file>
+    </qresource>
+</RCC>

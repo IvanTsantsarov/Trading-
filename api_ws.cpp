@@ -131,6 +131,7 @@ void ApiWS::onMessage(QString msg)
 
     auto json = jsonDoc.object();
 
+    // Handle response
     if( json.contains("event") ) {
         // Test for error
         QString event = json["event"].toString();
@@ -142,6 +143,10 @@ void ApiWS::onMessage(QString msg)
         }
 
         // Otherwise it is succesful subscriptions and doesnt contain valuable info
+        // so put it in debug output and fly away
+        qDebug() << "WS:"
+                 << (event == "subscribe" ? "Subscribed to" : "Unsubscribed from")
+                 << json["arg"].toObject()["instId"].toString();
         return;
     }
 
