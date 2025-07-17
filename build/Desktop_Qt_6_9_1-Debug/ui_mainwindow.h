@@ -85,11 +85,15 @@ public:
         table1 = new QTableWidget(centralwidget);
         table1->setObjectName("table1");
         table1->setEditTriggers(QAbstractItemView::EditTrigger::NoEditTriggers);
+        table1->setSelectionMode(QAbstractItemView::SelectionMode::SingleSelection);
+        table1->setSelectionBehavior(QAbstractItemView::SelectionBehavior::SelectRows);
 
         verticalLayout->addWidget(table1);
 
         table2 = new QTableWidget(centralwidget);
         table2->setObjectName("table2");
+        table2->setSelectionMode(QAbstractItemView::SelectionMode::SingleSelection);
+        table2->setSelectionBehavior(QAbstractItemView::SelectionBehavior::SelectItems);
 
         verticalLayout->addWidget(table2);
 

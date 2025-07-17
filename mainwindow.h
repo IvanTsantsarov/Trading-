@@ -11,6 +11,7 @@ QT_END_NAMESPACE
 
 
 class QTableWidget;
+class QTableWidgetItem;
 class ApiWS;
 class ApiRest;
 
@@ -64,6 +65,8 @@ public:
 private slots:
     void on_btnConnect_toggled(bool checked);
     void on_comboPairs_textActivated(const QString &pairName);
+
+    void on_table1_currentItemChanged(QTableWidgetItem *current, QTableWidgetItem *previous);
 
 private:
     Ui::MainWindow *ui;

@@ -228,5 +228,19 @@ void MainWindow::on_comboPairs_textActivated(const QString &pairName)
         ui->table1->resizeRowToContents(row); // Make it multiline if necessary
         mApiWS->subscribeToInstrument( ui->table1->item(row, 0)->text() ); // subscribe to the instrument
     }
+
+    setStatus("Now select a row from the upper table to show more info in the other table...");
+}
+
+
+void MainWindow::on_table1_currentItemChanged(QTableWidgetItem *current, QTableWidgetItem *previous)
+{
+    if( !current) {
+        return;
+    }
+
+    QString instrument = ui->table1->item( current->row(), 0)->text();
+    setStatus( QString("Selected instrument: %1").arg(instrument) );
+    // qDebug() << "Table1 selected row:" << ;
 }
 
