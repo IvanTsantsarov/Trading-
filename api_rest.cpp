@@ -85,7 +85,7 @@ void ApiRest::onReplyFinished()
     }
 
     auto json = jsonDoc.object();
-    qDebug() << QJsonDocument(json).toJson(QJsonDocument::Indented);
+    // qDebug() << QJsonDocument(json).toJson(QJsonDocument::Indented); // Uncomment for Debug
 
     QJsonArray data = json["data"].toArray();
 

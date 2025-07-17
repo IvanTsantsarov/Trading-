@@ -908,3 +908,12 @@ typedef QList<QStringPair> QPairList;
   ],
   "msg": ""
 }
+
+
+RequestType type = static_cast<RequestType>( json["id"].toInt() );
+switch( type ) {
+    case Invalid: qDebug() << "WS:Returns invalid message type"; return;
+    case Instrument: {
+        mMainWindow->onTable1( json[] )
+    }
+}

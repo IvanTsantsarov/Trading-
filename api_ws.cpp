@@ -60,37 +60,45 @@
 ApiWS::ApiWS(MainWindow *mainWindow) :
     mMainWindow(mainWindow)
 {
+    // Connect websockets events connected and disconnected
     connect( this, &QWebSocket::connected, this, &ApiWS::socketConnected );
     connect( this, &QWebSocket::disconnected, this, &ApiWS::socketDisconnected );
 }
 
-void ApiWS::run()
-{
-    open( QString(WEBSOCKET_URL) );
-}
-
-
-// https://www.okx.com/docs-v5/en/#order-book-trading-market-data-ws-tickers-channel
-bool ApiWS::requestInstrument(const QString& instrument, bool subscribe)
+///
+/// \brief ApiWS::subscribeToInstrument
+/// \param instrument - Instrument ID (InstID)
+/// \param subscribe - boolean, false to stop sending info for this instrument
+/// \return
+///
+/// https://www.okx.com/docs-v5/en/#order-book-trading-market-data-ws-tickers-channel
+void ApiWS::subscribeToInstrument(const QString& instrument, bool subscribe)
 {
     QString channel = "tickers";
-    RequestType type = Instrument;
 
-    QString jsonRequest = QString(
-    " \"{ "
-        "id\": \"%1\","
-        "\"op\": \"%2\","
-        "\"args\": ["
-        "{"
-            "\"channel\": \"%3\","
-            "\"instId\": \"%4\""
-    "}]}")
-    .arg(type)
-    .arg(subscribe ? "subscribee" : "unsubscribe")
-    .arg(channel).arg(instrument);
+    QJsonObject json;
+    json["op"] = subscribe ? "subscribe" : "unsubscribe";
+    QJsonArray args;
 
-    sendTextMessage(jsonRequest);
-    return true;
+    /// TODO: Check if it is possible to subscribe multiple instruments
+    // foreach( QString instId, instruments)
+    {
+        QJsonObject arg;
+        arg["channel"] = channel;
+        arg["instId"] = instrument;// instId;
+        args.append(arg);
+    }
+
+    json["args"] = args;
+
+    QString msg = QJsonDocument(json).toJson(QJsonDocument::Compact);
+    sendTextMessage( msg );
+}
+
+void ApiWS::run()
+{
+    // Open Websocket connection
+    open( QString(WEBSOCKET_URL) );
 }
 
 
@@ -111,17 +119,55 @@ void ApiWS::socketDisconnected()
 
 void ApiWS::onMessage(QString msg)
 {
+    // Parse Json
     QJsonParseError parseError;
     QJsonDocument jsonDoc = QJsonDocument::fromJson(msg.toUtf8(), &parseError);
 
     if (parseError.error != QJsonParseError::NoError && jsonDoc.isObject()) {
         qDebug() << "WS:Failed to parse JSON:" << parseError.errorString();
-        mMainWindow->setStatus( "WS:JSon parse failed!" );
+        // mMainWindow->setStatus( "WS:JSon parse failed!" );
         return;
     }
 
     auto json = jsonDoc.object();
 
+    if( json.contains("event") ) {
+        // Test for error
+        QString event = json["event"].toString();
 
+        if( event == "error") {
+            qDebug() << "WS:Event error:" << json;
+            // mMainWindow->setStatus( "WS:JSon parse failed!" );
+            return;
+        }
 
+        // Otherwise it is succesful subscriptions and doesnt contain valuable info
+        return;
+    }
+
+    // Get two main fields from json
+    QJsonObject arg = json["arg"].toObject();
+    QJsonArray data = json["data"].toArray();
+
+    // Figure out the source
+    if( arg["channel"].toString() == "tickers") {
+
+        foreach(QJsonValue val, data) {
+            QJsonObject item = val.toObject();
+
+            // Filter FUTURE records
+            if( item["instType"].toString() != "FUTURES"){
+                continue;
+            }
+
+            // Fill table1 row
+            mMainWindow->onTable1( item["instId"].toString(),
+                                item["bidSz"].toString(),
+                                item["bidPx"].toString(),
+                                item["last"].toString(),
+                                item["askPx"].toString(),
+                                item["askSz"].toString() );
+
+        }
+    }
 }

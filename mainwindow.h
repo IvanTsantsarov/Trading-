@@ -33,9 +33,9 @@ class MainWindow : public QMainWindow
     int initTable(QTableWidget* table, const QString& header);
     void setStatus(const QString& txt);
 
-    void setTableItem(QTableWidget* table, int row, int col, const QString& txt, bool isMultiline);
-    void setTableItem1(int row, int col, const QString& txt, bool isMultiline = false);
-    void setTableItem2(int row, int col, const QString& txt, bool isMultiline = false);
+    void setTableItem(QTableWidget* table, int row, int col, const QString& txt);
+    void setTableItem1(int row, int col, const QString& txt);
+    void setTableItem2(int row, int col, const QString& txt);
 
 
 protected:
@@ -63,8 +63,7 @@ public:
 
 private slots:
     void on_btnConnect_toggled(bool checked);
-
-    void on_comboPairs_currentTextChanged(const QString &pairName);
+    void on_comboPairs_textActivated(const QString &pairName);
 
 private:
     Ui::MainWindow *ui;

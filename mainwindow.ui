@@ -54,8 +54,11 @@
         </item>
         <item>
          <widget class="QPushButton" name="btnConnect">
+          <property name="enabled">
+           <bool>true</bool>
+          </property>
           <property name="text">
-           <string>Connect</string>
+           <string>Connect!</string>
           </property>
           <property name="checkable">
            <bool>true</bool>

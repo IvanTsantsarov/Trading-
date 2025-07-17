@@ -74,6 +74,7 @@ public:
 
         btnConnect = new QPushButton(centralwidget);
         btnConnect->setObjectName("btnConnect");
+        btnConnect->setEnabled(true);
         btnConnect->setCheckable(true);
 
         horizontalLayout->addWidget(btnConnect);
@@ -110,7 +111,7 @@ public:
         MainWindow->setWindowTitle(QCoreApplication::translate("MainWindow", "OKX Info", nullptr));
         label->setText(QCoreApplication::translate("MainWindow", "Pairs:", nullptr));
         comboPairs->setPlaceholderText(QCoreApplication::translate("MainWindow", "Press Connect --->", nullptr));
-        btnConnect->setText(QCoreApplication::translate("MainWindow", "Connect", nullptr));
+        btnConnect->setText(QCoreApplication::translate("MainWindow", "Connect!", nullptr));
     } // retranslateUi
 
 };

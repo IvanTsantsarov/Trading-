@@ -12,19 +12,18 @@ class ApiWS : public QWebSocket
     MainWindow* mMainWindow = NULL;
 
     typedef enum{
-        Invalid,
+        Invalid = 0,
         List,
         Instrument,
         Table2
     }RequestType;
-
-    bool requestInstrument(const QString &instrument, bool subscribe);
 
     RequestType mRequestType = Invalid;
 
 public:
 
     ApiWS(MainWindow* mainWindow);
+    void subscribeToInstrument(const QString&instrument, bool subscribe = true );
     void run();
 
 private slots:

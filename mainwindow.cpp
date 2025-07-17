@@ -16,7 +16,7 @@ MainWindow::MainWindow(QWidget *parent)
 {
     // init UI
     ui->setupUi(this);
-    mTable1Columns = initTable( ui->table1, "Instrument,Best,BID Qty,Best BID,Market price,Best ASK,Best ASK Qty" );
+    mTable1Columns = initTable( ui->table1, "Instrument,Best BID Qty,Best BID,Market price,Best ASK,Best ASK Qty" );
     mTable2Columns = initTable( ui->table2, "BID Quantity, BID Price, ASK Price, ASK Quantity" );
 
     // init REST API
@@ -56,18 +56,9 @@ void MainWindow::setStatus(const QString &txt)
     statusBar()->showMessage(txt);
 }
 
-void MainWindow::setTableItem(QTableWidget *table, int row, int col, const QString &txt, bool isMultiline)
+void MainWindow::setTableItem(QTableWidget *table, int row, int col, const QString &txt)
 {
     table->setItem(row, col, new QTableWidgetItem(txt) );
-/*
-    if( isMultiline ) {
-        QLabel *edit = new QLabel();
-        edit->setText(table->item(row, col)->text());
-        table->setCellWidget(row, col, edit);
-        // edit->setReadOnly(true);
-        ui->table1->resizeRowToContents(row);
-    }
-*/
 }
 
 ///
@@ -76,9 +67,9 @@ void MainWindow::setTableItem(QTableWidget *table, int row, int col, const QStri
 /// \param col - column of the item
 /// \param txt - item text content
 ///
-void MainWindow::setTableItem1(int row, int col, const QString &txt, bool isMultiline)
+void MainWindow::setTableItem1(int row, int col, const QString &txt)
 {
-    setTableItem(ui->table1, row, col, txt, isMultiline);
+    setTableItem(ui->table1, row, col, txt);
 }
 
 ///
@@ -87,9 +78,9 @@ void MainWindow::setTableItem1(int row, int col, const QString &txt, bool isMult
 /// \param col - column of the item
 /// \param txt - item text content
 ///
-void MainWindow::setTableItem2(int row, int col, const QString &txt, bool isMultiline)
+void MainWindow::setTableItem2(int row, int col, const QString &txt)
 {
-    setTableItem(ui->table2, row, col, txt, isMultiline);
+    setTableItem(ui->table2, row, col, txt);
 }
 
 ///
@@ -97,7 +88,8 @@ void MainWindow::setTableItem2(int row, int col, const QString &txt, bool isMult
 ///
 void MainWindow::onConnectedWS()
 {
-    setStatus( QString("Websocket connected to %1").arg(WEBSOCKET_URL) );
+    qDebug() << "Websocket connected to " << WEBSOCKET_URL;
+    // setStatus( QString("Websocket connected to %1").arg(WEBSOCKET_URL) );
 }
 
 ///
@@ -105,7 +97,9 @@ void MainWindow::onConnectedWS()
 ///
 void MainWindow::onDisconnectedWS()
 {
+    ui->btnConnect->setChecked(false);
     setStatus( QString("Websocket disconnected!") );
+    qDebug() << "Websocket disconnected!";
 }
 
 void MainWindow::onError(const QString &err)
@@ -120,7 +114,7 @@ void MainWindow::onError(const QString &err)
 void MainWindow::onPairs(Pairs pairs)
 {
     mPairs = pairs;
-    setStatus("Crypto pairs updated!");
+    setStatus("Crypto pairs updated! Choose a pair from dropdown menu in the upper-left corner..");
     ui->btnConnect->setText("Connected");
     QStringList keys = pairs.keys();
     foreach( QString str, keys) {
@@ -128,9 +122,6 @@ void MainWindow::onPairs(Pairs pairs)
     }
 
     ui->comboPairs->setPlaceholderText("Click here to choose a pair");
-
-    // Start Winsockets API for dynamical data
-    mApiWS->run();
 }
 
 ///
@@ -182,32 +173,57 @@ MainWindow::~MainWindow()
 void MainWindow::on_btnConnect_toggled(bool checked)
 {
     if( checked ) {
+        // User presses toggles button Connect on
         ui->btnConnect->setText("Connecting...");
+        ui->comboPairs->setPlaceholderText("Connecting...");
+        setStatus("Connecting...");
+
+        // Connect Websockets
+        mApiWS->run();
+
+        // Make REST request to update pairs
         mApiRest->getPairs();
+    }else {
+        // Disconnected from Websockets error event or other
         ui->comboPairs->clear();
+        ui->table1->clearContents();
+        ui->table1->setRowCount(0);
+        ui->table2->clearContents();
+        ui->table2->setRowCount(0);
+        ui->btnConnect->setText("Connect!");
+        ui->comboPairs->setPlaceholderText( "Press Connect button --->" );
     }
 }
 
 ///
-/// \brief MainWindow::on_comboPairs_currentTextChanged - when user selects new pair from the dropbox
-/// \param pairName - selected pair name
+/// \brief MainWindow::on_comboPairs_textActivated - When user selects new pair from the dropbox
+/// \param pairName - Selected pair name
 ///
-void MainWindow::on_comboPairs_currentTextChanged(const QString &pairName)
+void MainWindow::on_comboPairs_textActivated(const QString &pairName)
 {
+    // Check if pair exists in the map
     if( !mPairs.contains(pairName) ) {
         setStatus(QString("Selected pair '%1' doesn't exist!").arg(pairName));
         return;
     }
 
+    // Unsubscribe from previously selected pair instruments
+    for(int row = 0; row < ui->table1->rowCount(); row ++ ) {
+        mApiWS->subscribeToInstrument( ui->table1->item(row, 0)->text(), false );
+    }
+
     QStringList& instruments = mPairs[pairName];
 
+    // Initialize table1
     ui->table1->clearContents();
     ui->table1->setRowCount(instruments.count());
 
+    // Fill table1 instruments column (0)
     for(int row = 0; row < instruments.count(); row ++ ) {
-        setTableItem1(row, 0, instruments[row], true); // And yes, I know that QVector will be better choice
-        ui->table1->resizeRowToContents(row);
+        QString instrumentName = instruments[row];
+        setTableItem1(row, 0, instrumentName); // And yes, I know that QVector will be a better choice
+        ui->table1->resizeRowToContents(row); // Make it multiline if necessary
+        mApiWS->subscribeToInstrument( ui->table1->item(row, 0)->text() ); // subscribe to the instrument
     }
 }
-
 
