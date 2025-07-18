@@ -124,7 +124,7 @@ void ApiWS::onMessage(const QString msg)
 
     const QString channel = arg["channel"].toString();
 
-    qDebug() << "WS: Data from " << channel;
+    // qDebug() << "WS: Data from " << channel;
 
     // Figure out the source
     if( channel == "tickers") {

@@ -42,6 +42,7 @@ class MainWindow : public QMainWindow
     FocusAnim* mFocusAnim;
 
     QTimer* mReminder;
+    void restartReminder();
 
     QString mLastSelectedPair;
 
@@ -74,6 +75,8 @@ private slots:
     void on_table1_currentItemChanged(QTableWidgetItem *current, QTableWidgetItem *previous);
 
     void onConnectReminger();
+
+    void on_comboPairs_activated(int);
 
 private:
     Ui::MainWindow *ui;

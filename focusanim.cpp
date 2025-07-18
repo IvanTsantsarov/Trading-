@@ -34,13 +34,17 @@ void FocusAnim::start(QWidget *target)
     QPoint p1 = target->mapToGlobal( r.topLeft() );
     QPoint p2 = target->mapToGlobal( r.bottomRight() );
 
+    if( mAnim ) {
+        delete mAnim;
+    }
+
     mAnim = new QPropertyAnimation( this ,"geometry" );
     mAnim->setStartValue( QRect(p1, p2) );
     mAnim->setEndValue( QRect( p1 - FOCUS_ANIM_GROW,  p2 + FOCUS_ANIM_GROW) );
     mAnim->setEasingCurve(QEasingCurve::OutBounce);
     mAnim->setDuration( FOCUS_ANIM_DURATION );
     mAnim->setLoopCount( FOCUS_ANIM_LOOPS );
-    mAnim->start( QAbstractAnimation::DeleteWhenStopped );
+    mAnim->start();
 
     connect( mAnim, &QPropertyAnimation::finished, this, [this](){ hide(); } );
 
@@ -49,7 +53,11 @@ void FocusAnim::start(QWidget *target)
 
 void FocusAnim::stop()
 {
-    mAnim->stop();
+    if( mAnim) {
+        mAnim->stop();
+    }
+
+    hide();
 }
 
 void FocusAnim::paintEvent(QPaintEvent *) {

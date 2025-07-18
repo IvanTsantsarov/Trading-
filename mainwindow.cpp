@@ -106,6 +106,12 @@ void MainWindow::setTableItem2(int row, int col, const QString &txt)
     setTableItem(ui->table2, row, col, txt);
 }
 
+void MainWindow::restartReminder()
+{
+    mFocusAnim->stop();
+    mReminder->start();
+}
+
 ///
 /// \brief MainWindow::onConnected will be called from ApiWS class when websocket is connected
 ///
@@ -225,7 +231,7 @@ void MainWindow::on_btnConnect_toggled(bool checked)
         }
     }
 
-    mReminder->start();
+    restartReminder();
 }
 
 ///
@@ -290,7 +296,9 @@ void MainWindow::onConnectReminger()
         mFocusAnim->start(ui->btnConnect);
     }else
     if( ui->comboPairs->currentIndex() < 0 ) {
-        mFocusAnim->start(ui->comboPairs);
+        if( !ui->comboPairs->hasFocus() ) {
+            mFocusAnim->start(ui->comboPairs);
+        }
     }
 /*
     else
@@ -299,5 +307,11 @@ void MainWindow::onConnectReminger()
     }
 */
 
+}
+
+
+void MainWindow::on_comboPairs_activated(int )
+{
+    restartReminder();
 }
 

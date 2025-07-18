@@ -26,7 +26,7 @@ protected:
 
 private:
     Ui::FocusAnim *ui;
-    QPropertyAnimation *mAnim;
+    QPropertyAnimation *mAnim = NULL;
 
 };
 
