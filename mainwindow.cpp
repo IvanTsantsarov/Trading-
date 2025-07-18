@@ -13,6 +13,8 @@
 #include "ui_mainwindow.h"
 
 
+#define FOCUS_ANIM_DELAY 4000
+
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
@@ -39,7 +41,7 @@ MainWindow::MainWindow(QWidget *parent)
 
     // Setup click reminder timer to show focus animation when needed
     mReminder = new QTimer(this);
-    mReminder->start( 5000 );
+    mReminder->start( FOCUS_ANIM_DELAY );
     connect(mReminder, &QTimer::timeout, this, &MainWindow::onConnectReminger );
 }
 
@@ -266,12 +268,13 @@ void MainWindow::onConnectReminger()
 {
     if( !ui->btnConnect->isChecked() ) {
         mFocusAnim->start(ui->btnConnect);
-        QTimer::singleShot(5000, this, SLOT(onConnectReminger()));
-    }else {
-        if( ui->comboPairs->currentIndex() < 0 ) {
-            mFocusAnim->start(ui->comboPairs);
-            QTimer::singleShot(5000, this, SLOT(onConnectReminger()));
-        }
+    }else
+    if( ui->comboPairs->currentIndex() < 0 ) {
+        mFocusAnim->start(ui->comboPairs);
+    }else
+    if( ui->table1->currentRow() < 0 ) {
+        mFocusAnim->start(ui->table1);
     }
+
 }
 
