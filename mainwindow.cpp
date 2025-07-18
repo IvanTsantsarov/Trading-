@@ -43,6 +43,12 @@ MainWindow::MainWindow(QWidget *parent)
     mReminder = new QTimer(this);
     connect(mReminder, &QTimer::timeout, this, &MainWindow::onConnectReminger );
     mReminder->start( FOCUS_ANIM_DELAY );
+
+    // Make connect button green while connected to the server
+    ui->btnConnect->setStyleSheet(
+        "QPushButton:checked { background-color: green; }"
+        "QPushButton:checked:hover { background-color: lime; }"
+    );
 }
 
 
