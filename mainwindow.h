@@ -14,6 +14,7 @@ class QTableWidget;
 class QTableWidgetItem;
 class ApiWS;
 class ApiRest;
+class FocusAnim;
 
 typedef QMap<QString, QStringList> Pairs;
 
@@ -38,6 +39,9 @@ class MainWindow : public QMainWindow
     void setTableItem1(int row, int col, const QString& txt);
     void setTableItem2(int row, int col, const QString& txt);
 
+    FocusAnim* mFocusAnim;
+
+    QTimer* mReminder;
 
 protected:
     void onConnectedWS();
@@ -58,6 +62,9 @@ protected:
                   const QString& askQty
                   );
 
+    void showEvent(QShowEvent *event) override;
+
+
 public:
     MainWindow(QWidget *parent = nullptr);
     ~MainWindow();
@@ -67,6 +74,8 @@ private slots:
     void on_comboPairs_textActivated(const QString &pairName);
 
     void on_table1_currentItemChanged(QTableWidgetItem *current, QTableWidgetItem *previous);
+
+    void onConnectReminger();
 
 private:
     Ui::MainWindow *ui;

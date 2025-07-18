@@ -18,7 +18,7 @@
 // Mark price channel -
 
 // STEP 1:
-// REST obtain instruments - they are not dynamic and are only for the dropbox:
+// REST obtain pairs and instruments - they are not dynamic and are only for the dropdown menu:
 // https://www.okx.com/docs-v5/en/#public-data-rest-api-get-instruments
 // https://www.okx.com/docs-v5/trick_en/#instrument-configuration
 
@@ -66,16 +66,13 @@ ApiWS::ApiWS(MainWindow *mainWindow) :
 }
 
 ///
-/// \brief ApiWS::subscribeToInstrument
+/// \brief ApiWS::subscribeToChannel
+/// \param channel - Channel name
 /// \param instrument - Instrument ID (InstID)
-/// \param subscribe - boolean, false to stop sending info for this instrument
-/// \return
+/// \param subscribe - Boolean, false to stop sending info for this instrument
 ///
-/// https://www.okx.com/docs-v5/en/#order-book-trading-market-data-ws-tickers-channel
-void ApiWS::subscribeToInstrument(const QString& instrument, bool subscribe)
+void ApiWS::subscribeToChannel(const QString &channel, const QString &instrument, bool subscribe)
 {
-    QString channel = "tickers";
-
     QJsonObject json;
     json["op"] = subscribe ? "subscribe" : "unsubscribe";
     QJsonArray args;

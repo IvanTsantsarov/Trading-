@@ -1,5 +1,8 @@
 #include <QTableWidget>
 #include <QTextEdit>
+#include <QTimer>
+
+#include "focusanim.h"
 
 #include "defines.h"
 
@@ -30,6 +33,21 @@ MainWindow::MainWindow(QWidget *parent)
 
     // this status message will be overwrited by onConnected when WebSocket is initilized
     setStatus("Press Connect button...");
+
+    // Create focus animation
+    mFocusAnim = new FocusAnim(this);
+
+    // Setup click reminder timer to show focus animation when needed
+    mReminder = new QTimer(this);
+    mReminder->start( 5000 );
+    connect(mReminder, &QTimer::timeout, this, &MainWindow::onConnectReminger );
+}
+
+
+MainWindow::~MainWindow()
+{
+    delete ui;
+    delete mFocusAnim;
 }
 
 // Give headers separated by comma
@@ -164,11 +182,6 @@ void MainWindow::onTable2(const QString& bidQty,
 }
 
 
-MainWindow::~MainWindow()
-{
-    delete ui;
-}
-
 ///
 /// \brief MainWindow::on_btnConnect_toggled - When user press button Connect and toggle it
 /// \param checked
@@ -242,5 +255,23 @@ void MainWindow::on_table1_currentItemChanged(QTableWidgetItem *current, QTableW
     QString instrument = ui->table1->item( current->row(), 0)->text();
     setStatus( QString("Selected instrument: %1").arg(instrument) );
     // qDebug() << "Table1 selected row:" << ;
+}
+
+void MainWindow::showEvent(QShowEvent *event)
+{
+    QMainWindow::showEvent(event);
+}
+
+void MainWindow::onConnectReminger()
+{
+    if( !ui->btnConnect->isChecked() ) {
+        mFocusAnim->start(ui->btnConnect);
+        QTimer::singleShot(5000, this, SLOT(onConnectReminger()));
+    }else {
+        if( ui->comboPairs->currentIndex() < 0 ) {
+            mFocusAnim->start(ui->comboPairs);
+            QTimer::singleShot(5000, this, SLOT(onConnectReminger()));
+        }
+    }
 }
 

@@ -20,10 +20,21 @@ class ApiWS : public QWebSocket
 
     RequestType mRequestType = Invalid;
 
+    void subscribeToChannel(const QString& channel, const QString& instrument, bool subscribe);
 public:
 
     ApiWS(MainWindow* mainWindow);
-    void subscribeToInstrument(const QString&instrument, bool subscribe = true );
+
+    // Subscribe for tickers channel to fill table1
+    void subscribeToInstrument(const QString&instrument, bool subscribe = true ) {
+        subscribeToChannel("tickers", instrument, subscribe);
+    }
+
+    // Subscribe for order book channel to fill table2
+    void subscribeToOrderbook(const QString&instrument, bool subscribe = true ) {
+        subscribeToChannel("books", instrument, subscribe);
+    }
+
     void run();
 
 private slots:

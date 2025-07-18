@@ -11,6 +11,7 @@ CONFIG += c++17
 SOURCES += \
     api_rest.cpp \
     api_ws.cpp \
+    focusanim.cpp \
     main.cpp \
     mainwindow.cpp
 
@@ -18,9 +19,11 @@ HEADERS += \
     api_rest.h \
     api_ws.h \
     defines.h \
+    focusanim.h \
     mainwindow.h
 
 FORMS += \
+    focusanim.ui \
     mainwindow.ui
 
 # Default rules for deployment.
