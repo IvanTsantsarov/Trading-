@@ -27,6 +27,7 @@ class ApiWS : public QWebSocket
 
     QTimer mPingTimer;
     QDateTime mLastPing, mLastPong;
+    QDateTime mOrderbookLast;
 
 public:
 
@@ -38,8 +39,8 @@ public:
     }
 
     // Subscribe for order book channel to fill table2
-    void subscribeToOrderbook(const QString&instrument, bool subscribe = true ) {
-        subscribeToChannel("books", instrument, subscribe);
+    void subscribeToOrderbook(const QString& pair, bool subscribe = true ) {
+        subscribeToChannel("books", pair, subscribe);
     }
 
     void run();

@@ -917,3 +917,21 @@ switch( type ) {
         mMainWindow->onTable1( json[] )
     }
 }
+
+
+{
+  "id": "1512",
+  "op": "subscribe",
+  "args": [
+    {
+      "channel": "books",
+      "instId": "BTC-USDT-250725"
+    }
+  ]
+}
+
+
+if( rows != bids.count() ) {
+    qDebug() << "WS: Asks count differs from Bids count!" << asks.count() << "≠" << bids.count();
+    return;
+}

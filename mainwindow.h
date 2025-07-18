@@ -43,6 +43,8 @@ class MainWindow : public QMainWindow
 
     QTimer* mReminder;
 
+    QString mLastSelectedPair;
+
 protected:
     void onConnectedWS();
     void onDisconnectedWS();

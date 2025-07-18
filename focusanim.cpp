@@ -4,8 +4,8 @@
 #include "ui_focusanim.h"
 
 
-#define FOCUS_ANIM_DURATION 500
-#define FOCUS_ANIM_LOOPS 3
+#define FOCUS_ANIM_DURATION 1000
+#define FOCUS_ANIM_LOOPS 2
 #define FOCUS_RECT_TICKNESS 5
 #define FOCUS_RECT_COLOR QColor(0, 0, 200, 160)
 #define FOCUS_ANIM_GROW QPoint(20, 20)

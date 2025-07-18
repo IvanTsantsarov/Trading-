@@ -9,6 +9,7 @@
 #include "mainwindow.h"
 
 #define PING_TIMEOUT 25000
+#define ORDERBOOK_TIMEOUT 2000
 
 ApiWS::ApiWS(MainWindow *mainWindow) :
     mMainWindow(mainWindow)
@@ -129,7 +130,7 @@ void ApiWS::onMessage(const QString msg)
     if( channel == "tickers") {
 
         // Fill upper table (ui->table1)
-        foreach(QJsonValue val, data) {
+            foreach(QJsonValue val, data) {
             QJsonObject item = val.toObject();
 
             // Filter FUTURE records
@@ -148,6 +149,15 @@ void ApiWS::onMessage(const QString msg)
         }
     }else
     if( channel == "books" ) {
+
+        // Limit refresh of the orderbook
+        QDateTime now = QDateTime::currentDateTime();
+        QDateTime expired = mOrderbookLast.addMSecs(ORDERBOOK_TIMEOUT);
+        if( mOrderbookLast.isValid() && expired > now ) {
+            return;
+        }
+        mOrderbookLast = now;
+
         // Fill lower table (ui->table2)
         QJsonObject obj = data[0].toObject();
         QJsonArray asks = obj["asks"].toArray();
@@ -155,18 +165,29 @@ void ApiWS::onMessage(const QString msg)
 
         QList<QStringList> orderbook;
 
-        const int rows = asks.count();
+        const int rows = asks.count() > bids.count() ? asks.count() : bids.count();
 
-        if( rows != bids.count() ) {
-            qDebug() << "WS: Asks count differs from Bids count!" << asks.count() << "≠" << bids.count();
-            return;
+        // create an array with empty strings
+        QJsonArray empty;
+        for( int i = 0; i < rows; i ++) {
+            empty.append(QJsonValue(""));
         }
+
+        /* Data in asks and bids arrays:
+         ["411.8", "10", "0", "4"]
+            "411.8" is the depth price
+            "10" is the quantity at the price (number of contracts for derivatives, quantity in base currency for Spot and Spot Margin)
+            "0" is part of a deprecated feature and it is always "0"
+            "4" is the number of orders at the price.
+         */
 
         // Pack order book data
         for( int row = 0; row < rows; row ++ ) {
             QStringList ls;
-            QJsonArray asksRow = asks[row].toArray();
-            QJsonArray bidsRow = bids[row].toArray();
+            // To make consistable data if array is not long enought, use an emty strings array
+            QJsonArray asksRow = row < asks.count()? asks[row].toArray() : empty;
+            QJsonArray bidsRow = row < bids.count() ? bids[row].toArray() : empty;
+
             ls.append(bidsRow[1].toString()); // Bid qty
             ls.append(bidsRow[0].toString()); // Bid price
             ls.append(asksRow[0].toString()); // Asks price

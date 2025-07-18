@@ -185,7 +185,7 @@ void MainWindow::onTable2( const QList<QStringList>& data )
     foreach(QStringList row, data) {
         int currentCol = 0;
         foreach(QString str, row) {
-            setTableItem1(currentRow, currentCol, str);
+            setTableItem2(currentRow, currentCol, str);
             currentCol ++;
         }
         currentRow ++;
@@ -219,7 +219,13 @@ void MainWindow::on_btnConnect_toggled(bool checked)
         ui->table2->setRowCount(0);
         ui->btnConnect->setText("Connect!");
         ui->comboPairs->setPlaceholderText( "Press Connect button --->" );
+
+        if( mApiWS->isValid() ) {
+            mApiWS->close();
+        }
     }
+
+    mReminder->start();
 }
 
 ///
@@ -253,7 +259,16 @@ void MainWindow::on_comboPairs_textActivated(const QString &pairName)
         mApiWS->subscribeToInstrument( ui->table1->item(row, 0)->text() ); // subscribe to the instrument
     }
 
-    setStatus("Now select a row from the upper table to show more info in the other table...");
+
+    // Remove subscription to previous order book
+    if( !mLastSelectedPair.isEmpty() ) {
+        mApiWS->subscribeToOrderbook(mLastSelectedPair, false);
+    }
+
+    // Subscribe for order book of the selected instrument
+    mApiWS->subscribeToOrderbook(pairName);
+
+    setStatus( QString("Selected pair: %1").arg(pairName) );
 }
 
 
@@ -261,18 +276,6 @@ void MainWindow::on_table1_currentItemChanged(QTableWidgetItem *current, QTableW
 {
     if( !current) {
         return;
-    }
-
-    QString instrument = ui->table1->item( current->row(), 0)->text();
-    setStatus( QString("Selected instrument: %1").arg(instrument) );
-
-    // Subscribe for order book of the selected instrument
-    mApiWS->subscribeToOrderbook(instrument);
-
-    // Remove subscription to previous order book
-    if( previous ) {
-        instrument = ui->table1->item( previous->row(), 0)->text();
-        mApiWS->subscribeToOrderbook(instrument, false);
     }
 }
 
