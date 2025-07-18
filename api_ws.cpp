@@ -3,59 +3,12 @@
 #include <QJsonObject>
 #include <QDebug>
 
+
 #include "defines.h"
 #include "api_ws.h"
 #include "mainwindow.h"
 
-
-
-// https://www.okx.com/docs-v5/en/?shell#overview-websocket-login
-// Public channels available
-// tickers channel -
-// K-Line channel -
-// Limit price channel -
-// Order book channel -
-// Mark price channel -
-
-// STEP 1:
-// REST obtain pairs and instruments - they are not dynamic and are only for the dropdown menu:
-// https://www.okx.com/docs-v5/en/#public-data-rest-api-get-instruments
-// https://www.okx.com/docs-v5/trick_en/#instrument-configuration
-
-// Obtain instruments
-// https://www.okx.com/docs-v5/en/#public-data-websocket-instruments-channel
-
-
-// Step 2
-/*
-{
-    "id": "1512", - provided by me and returned in responce (eg RequestType)
-    "op": "subscribe",
-    "args": [
-        {
-            "channel": "instruments",
-            "instType": "FUTURES"
-        }
-]
-}
-
-// Step 3
-// Prices:
-// https://www.okx.com/docs-v5/en/#order-book-trading-market-data-ws-tickers-channel
-
-{
-  "id": "1512", --> My ID of the request
-  "op": "subscribe",
-  "args": [
-    {
-      "channel": "tickers",
-      "instId": "BTC-USDT" --> selected pair
-    }
-  ]
-}
-
-*/
-
+#define PING_TIMEOUT 25000
 
 ApiWS::ApiWS(MainWindow *mainWindow) :
     mMainWindow(mainWindow)
@@ -63,6 +16,11 @@ ApiWS::ApiWS(MainWindow *mainWindow) :
     // Connect websockets events connected and disconnected
     connect( this, &QWebSocket::connected, this, &ApiWS::socketConnected );
     connect( this, &QWebSocket::disconnected, this, &ApiWS::socketDisconnected );
+
+    // Create ping timer to keep connection alive in timeout < 30 seconds
+    // if the response is not comming after this timeout - close the connection
+    connect( &mPingTimer, &QTimer::timeout, this, &ApiWS::onPing );
+    mPingTimer.start(PING_TIMEOUT);
 }
 
 ///
@@ -114,8 +72,18 @@ void ApiWS::socketDisconnected()
     mMainWindow->onDisconnectedWS();
 }
 
-void ApiWS::onMessage(QString msg)
+void ApiWS::onMessage(const QString msg)
 {
+    // store time of response
+    mLastPong = QDateTime::currentDateTime();
+
+    // ignore pong message
+    if( msg == "pong" ) {
+        // Great! We are still connected..
+        qDebug() << "* pOng!";
+        return;
+    }
+
     // Parse Json
     QJsonParseError parseError;
     QJsonDocument jsonDoc = QJsonDocument::fromJson(msg.toUtf8(), &parseError);
@@ -130,20 +98,22 @@ void ApiWS::onMessage(QString msg)
 
     // Handle response
     if( json.contains("event") ) {
-        // Test for error
-        QString event = json["event"].toString();
 
+        QString event = json["event"].toString();
+        QJsonObject arg = json["arg"].toObject();
+
+        // Test for error
         if( event == "error") {
             qDebug() << "WS:Event error:" << json;
             // mMainWindow->setStatus( "WS:JSon parse failed!" );
             return;
         }
 
-        // Otherwise it is succesful subscriptions and doesnt contain valuable info
-        // so put it in debug output and fly away
-        qDebug() << "WS:"
-                 << (event == "subscribe" ? "Subscribed to" : "Unsubscribed from")
-                 << json["arg"].toObject()["instId"].toString();
+        // Output event
+        qDebug() << QString( "WS:Event %1 %2 %3" )
+                .arg(event)
+                .arg(arg["channel"].toString())
+                .arg(arg["instId"].toString());
         return;
     }
 
@@ -151,9 +121,14 @@ void ApiWS::onMessage(QString msg)
     QJsonObject arg = json["arg"].toObject();
     QJsonArray data = json["data"].toArray();
 
-    // Figure out the source
-    if( arg["channel"].toString() == "tickers") {
+    const QString channel = arg["channel"].toString();
 
+    qDebug() << "WS: Data from " << channel;
+
+    // Figure out the source
+    if( channel == "tickers") {
+
+        // Fill upper table (ui->table1)
         foreach(QJsonValue val, data) {
             QJsonObject item = val.toObject();
 
@@ -171,5 +146,58 @@ void ApiWS::onMessage(QString msg)
                                 item["askSz"].toString() );
 
         }
+    }else
+    if( channel == "books" ) {
+        // Fill lower table (ui->table2)
+        QJsonObject obj = data[0].toObject();
+        QJsonArray asks = obj["asks"].toArray();
+        QJsonArray bids = obj["bids"].toArray();
+
+        QList<QStringList> orderbook;
+
+        const int rows = asks.count();
+
+        if( rows != bids.count() ) {
+            qDebug() << "WS: Asks count differs from Bids count!" << asks.count() << "≠" << bids.count();
+            return;
+        }
+
+        // Pack order book data
+        for( int row = 0; row < rows; row ++ ) {
+            QStringList ls;
+            QJsonArray asksRow = asks[row].toArray();
+            QJsonArray bidsRow = bids[row].toArray();
+            ls.append(bidsRow[1].toString()); // Bid qty
+            ls.append(bidsRow[0].toString()); // Bid price
+            ls.append(asksRow[0].toString()); // Asks price
+            ls.append(asksRow[1].toString()); // Ask qty
+            orderbook.append(ls);
+        }
+
+        // Send the order book to fill table 2
+        mMainWindow->onTable2(orderbook);
     }
+}
+
+// Keep connection alive
+void ApiWS::onPing()
+{
+    if( !isValid() ) {
+        return;
+    }
+
+    // If ping is sent and there is not pong available or pong is delayed for more then
+    // specified interval - close the connection
+    if( mLastPing.isValid() ) {
+        if( !mLastPong.isValid() || mLastPing.addSecs(PING_TIMEOUT) < mLastPong ) {
+            qDebug() << "WS:Pong delayet! Disconnecting...";
+            mMainWindow->setStatus("No response from the server! Closing connection...");
+            close();
+            return;
+        }
+    }
+
+    sendTextMessage("ping");
+    qDebug() << "* pIng!";
+    mLastPing = QDateTime::currentDateTime();
 }

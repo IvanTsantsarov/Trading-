@@ -2,8 +2,11 @@
 #define API_WS_H
 
 #include <QWebSocket>
+#include <QTimer>
+#include <QDateTime>
 
 class MainWindow;
+
 
 class ApiWS : public QWebSocket
 {
@@ -21,6 +24,10 @@ class ApiWS : public QWebSocket
     RequestType mRequestType = Invalid;
 
     void subscribeToChannel(const QString& channel, const QString& instrument, bool subscribe);
+
+    QTimer mPingTimer;
+    QDateTime mLastPing, mLastPong;
+
 public:
 
     ApiWS(MainWindow* mainWindow);
@@ -40,7 +47,8 @@ public:
 private slots:
     void socketConnected();
     void socketDisconnected();
-    void onMessage(QString msg);
+    void onMessage(const QString msg);
+    void onPing();
 };
 
 #endif // API_WS_H

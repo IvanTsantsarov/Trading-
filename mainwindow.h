@@ -56,11 +56,7 @@ protected:
                   const QString &bestAsk,
                   const QString &bestAskQty);
 
-    void onTable2(const QString& bidQty,
-                  const QString& bidPrice,
-                  const QString& askPrice,
-                  const QString& askQty
-                  );
+    void onTable2(const QList<QStringList> &data);
 
     void showEvent(QShowEvent *event) override;
 

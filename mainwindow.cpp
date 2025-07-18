@@ -41,8 +41,8 @@ MainWindow::MainWindow(QWidget *parent)
 
     // Setup click reminder timer to show focus animation when needed
     mReminder = new QTimer(this);
-    mReminder->start( FOCUS_ANIM_DELAY );
     connect(mReminder, &QTimer::timeout, this, &MainWindow::onConnectReminger );
+    mReminder->start( FOCUS_ANIM_DELAY );
 }
 
 
@@ -121,7 +121,7 @@ void MainWindow::onConnectedWS()
 void MainWindow::onDisconnectedWS()
 {
     ui->btnConnect->setChecked(false);
-    setStatus( QString("Websocket disconnected!") );
+    // setStatus( QString("Websocket disconnected!") );
     qDebug() << "Websocket disconnected!";
 }
 
@@ -173,14 +173,23 @@ void MainWindow::onTable1(const QString& instrument,
 }
 
 ///
-/// \brief MainWindow::onTable2
-/// \param ls - received from ApiWS table 2 data
+/// \brief MainWindow::onTable2 - Fill table 2
+/// \param data - received from ApiWS table 2 data
 ///
-void MainWindow::onTable2(const QString& bidQty,
-                          const QString& bidPrice,
-                          const QString& askPrice,
-                          const QString& askQty )
+void MainWindow::onTable2( const QList<QStringList>& data )
 {
+    ui->table2->clearContents();
+    ui->table2->setRowCount(data.count());
+
+    int currentRow = 0;
+    foreach(QStringList row, data) {
+        int currentCol = 0;
+        foreach(QString str, row) {
+            setTableItem1(currentRow, currentCol, str);
+            currentCol ++;
+        }
+        currentRow ++;
+    }
 }
 
 
@@ -256,7 +265,15 @@ void MainWindow::on_table1_currentItemChanged(QTableWidgetItem *current, QTableW
 
     QString instrument = ui->table1->item( current->row(), 0)->text();
     setStatus( QString("Selected instrument: %1").arg(instrument) );
-    // qDebug() << "Table1 selected row:" << ;
+
+    // Subscribe for order book of the selected instrument
+    mApiWS->subscribeToOrderbook(instrument);
+
+    // Remove subscription to previous order book
+    if( previous ) {
+        instrument = ui->table1->item( previous->row(), 0)->text();
+        mApiWS->subscribeToOrderbook(instrument, false);
+    }
 }
 
 void MainWindow::showEvent(QShowEvent *event)
@@ -271,10 +288,13 @@ void MainWindow::onConnectReminger()
     }else
     if( ui->comboPairs->currentIndex() < 0 ) {
         mFocusAnim->start(ui->comboPairs);
-    }else
+    }
+/*
+    else
     if( ui->table1->currentRow() < 0 ) {
         mFocusAnim->start(ui->table1);
     }
+*/
 
 }
 
