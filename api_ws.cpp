@@ -9,11 +9,13 @@
 #include "mainwindow.h"
 
 #define PING_TIMEOUT 25000
-#define ORDERBOOK_TIMEOUT 2000
+#define ORDERBOOK_TIMEOUT_MIN 200
+#define ORDERBOOK_TIMEOUT_MAX 4000
 #define MAX_ORDERBOOK_LEVELS 50
 
 ApiWS::ApiWS(MainWindow *mainWindow) :
-    mMainWindow(mainWindow)
+    mMainWindow(mainWindow),
+    mOrderbookTimeout(2000)
 {
     // Connect websockets events connected and disconnected
     connect( this, &QWebSocket::connected, this, &ApiWS::socketConnected );
@@ -56,6 +58,11 @@ void ApiWS::run()
 {
     // Open Websocket connection
     open( QString(WEBSOCKET_URL) );
+}
+
+void ApiWS::setOrderbookSpeed(int percent)
+{
+    mOrderbookTimeout = ORDERBOOK_TIMEOUT_MAX - percent*(ORDERBOOK_TIMEOUT_MAX - ORDERBOOK_TIMEOUT_MIN) / 100;
 }
 
 
@@ -158,7 +165,7 @@ void ApiWS::onMessage(const QString msg)
 
         // Limit refresh of the orderbook
         QDateTime now = QDateTime::currentDateTime();
-        QDateTime expired = mOrderbookLast.addMSecs(ORDERBOOK_TIMEOUT);
+        QDateTime expired = mOrderbookLast.addMSecs(mOrderbookTimeout);
         if( mOrderbookLast.isValid() && expired > now ) {
             return;
         }

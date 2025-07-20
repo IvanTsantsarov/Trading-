@@ -88,6 +88,8 @@ private slots:
 
     void on_btnPerson_clicked();
 
+    void on_sliderSpeed_valueChanged(int value);
+
 private:
     Ui::MainWindow *ui;
 };

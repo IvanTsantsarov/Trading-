@@ -54,6 +54,8 @@ MainWindow::MainWindow(QWidget *parent)
         "QPushButton:checked { background-color: green; }"
         "QPushButton:checked:hover { background-color: lime; }"
     );
+
+    ui->sliderSpeed->setValue(30);
 }
 
 
@@ -410,5 +412,11 @@ void MainWindow::on_btnPerson_clicked()
 {
     DialogAbout d(this);
     d.exec();
+}
+
+
+void MainWindow::on_sliderSpeed_valueChanged(int value)
+{
+    mApiWS->setOrderbookSpeed(value);
 }
 

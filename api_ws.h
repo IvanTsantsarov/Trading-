@@ -29,6 +29,7 @@ class ApiWS : public QWebSocket
     QDateTime mLastPing, mLastPong;
     QDateTime mOrderbookLast;
     bool mIsOrderbookPaused = false;
+    int mOrderbookTimeout;
 
 public:
 
@@ -47,6 +48,8 @@ public:
     void run();
 
     void pauseOrderbook( bool is){ mIsOrderbookPaused = is; }
+
+    void setOrderbookSpeed(int percent);
 
 private slots:
     void socketConnected();
