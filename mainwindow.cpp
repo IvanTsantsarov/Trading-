@@ -341,6 +341,16 @@ void MainWindow::showEvent(QShowEvent *event)
     QMainWindow::showEvent(event);
 }
 
+void MainWindow::moveEvent(QMoveEvent *)
+{
+    mFocusAnim->stop();
+}
+
+void MainWindow::resizeEvent(QResizeEvent *)
+{
+    mFocusAnim->stop();
+}
+
 void MainWindow::onConnectReminger()
 {
     if( !ui->btnConnect->isChecked() ) {

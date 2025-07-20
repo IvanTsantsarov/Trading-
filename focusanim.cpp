@@ -30,6 +30,8 @@ void FocusAnim::start(QWidget *target)
     raise();
     show();
 
+    mTarget = target;
+
     QRect r = target->rect();
     QPoint p1 = target->mapToGlobal( r.topLeft() );
     QPoint p2 = target->mapToGlobal( r.bottomRight() );
@@ -46,8 +48,9 @@ void FocusAnim::start(QWidget *target)
     mAnim->setLoopCount( FOCUS_ANIM_LOOPS );
     mAnim->start();
 
-    connect( mAnim, &QPropertyAnimation::finished, this, [this](){ hide(); } );
+    mIsPlaying = true;
 
+    connect( mAnim, &QPropertyAnimation::finished, this, [this](){ mIsPlaying = false; hide(); } );
 }
 
 
@@ -58,6 +61,14 @@ void FocusAnim::stop()
     }
 
     hide();
+}
+
+void FocusAnim::refresh()
+{
+    if( !mIsPlaying ) {
+        return;
+    }
+
 }
 
 void FocusAnim::paintEvent(QPaintEvent *) {

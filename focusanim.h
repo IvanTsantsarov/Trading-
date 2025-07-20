@@ -13,12 +13,17 @@ class FocusAnim : public QDialog
 {
     Q_OBJECT
 
+    bool mIsPlaying = false;
+    QWidget* mTarget = NULL;
+
 public:
     explicit FocusAnim(QWidget *parent = nullptr);
     ~FocusAnim();
 
     void start(QWidget* target);
     void stop();
+
+    void refresh();
 
 protected:
 protected:

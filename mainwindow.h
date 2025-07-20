@@ -63,6 +63,9 @@ protected:
 
     void showEvent(QShowEvent *event) override;
 
+    void moveEvent(QMoveEvent* event) override;
+    void resizeEvent(QResizeEvent* event) override;
+
 
 public:
     MainWindow(QWidget *parent = nullptr);
@@ -80,8 +83,6 @@ private slots:
     void on_comboPairs_activated(int);
 
     void on_checkPause_toggled(bool checked);
-
-
 
     void on_btnTask_clicked();
 
