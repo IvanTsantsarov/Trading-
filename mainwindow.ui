@@ -83,7 +83,7 @@
         <item>
          <widget class="QPushButton" name="btnPerson">
           <property name="toolTip">
-           <string>Show task specification</string>
+           <string>Show About dialog</string>
           </property>
           <property name="text">
            <string/>
@@ -130,6 +130,9 @@
         </item>
         <item>
          <widget class="QCheckBox" name="checkPause">
+          <property name="toolTip">
+           <string>Freeze the Orderbook</string>
+          </property>
           <property name="text">
            <string>Pause</string>
           </property>
