@@ -295,6 +295,8 @@ void MainWindow::on_comboPairs_textActivated(const QString &pairName)
 ///
 void MainWindow::on_table1_currentItemChanged(QTableWidgetItem *current, QTableWidgetItem *previous)
 {
+    Q_UNUSED(current);
+    Q_UNUSED(previous);
     if( !current) {
         return;
     }
@@ -307,6 +309,9 @@ void MainWindow::on_table1_currentItemChanged(QTableWidgetItem *current, QTableW
 /// It shows spread between ask and bid of the selected line
 void MainWindow::on_table2_currentItemChanged(QTableWidgetItem *current, QTableWidgetItem *previous)
 {
+    Q_UNUSED(current);
+    Q_UNUSED(previous);
+
     int row = ui->table2->currentRow();
     if( row < 0) {
         setStatus( "Orderbook line not selected.");

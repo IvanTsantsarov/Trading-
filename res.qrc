@@ -6,5 +6,6 @@
         <file>res/pdf.svg</file>
         <file>res/person.svg</file>
         <file>res/ivan.jpg</file>
+        <file>res/potato.svg</file>
     </qresource>
 </RCC>

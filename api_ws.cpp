@@ -173,14 +173,16 @@ void ApiWS::onMessage(const QString msg)
 
         // Cut both arrays to specified
         auto cutJsonArray = [](QJsonArray& a, int count) {
-            if( a.count() >= count ) {
+            if( a.count() < count ) {
                 return;
             }
 
             QJsonArray newArray;
-            for( int i = 0; i < count; i++) {
+            for( int i = 0; i <= count; i++) {
                 newArray.append( a[i] );
             }
+
+            a = newArray;
         };
 
         cutJsonArray(asks, MAX_ORDERBOOK_LEVELS);
