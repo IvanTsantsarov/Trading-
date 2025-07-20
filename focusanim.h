@@ -31,7 +31,8 @@ protected:
 
 private:
     Ui::FocusAnim *ui;
-    QPropertyAnimation *mAnim = NULL;
+    QPropertyAnimation *mAnimSize = NULL;
+    QPropertyAnimation *mAnimFade = NULL;
 
 };
 

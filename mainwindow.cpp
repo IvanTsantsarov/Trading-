@@ -359,9 +359,7 @@ void MainWindow::onConnectReminger()
         mFocusAnim->start(ui->btnConnect);
     }else
     if( ui->comboPairs->currentIndex() < 0 ) {
-        if( !ui->comboPairs->hasFocus() ) {
-            mFocusAnim->start(ui->comboPairs);
-        }
+        mFocusAnim->start(ui->comboPairs);
     }
 /*
     else
