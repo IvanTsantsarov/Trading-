@@ -73,10 +73,19 @@ private slots:
     void on_comboPairs_textActivated(const QString &pairName);
 
     void on_table1_currentItemChanged(QTableWidgetItem *current, QTableWidgetItem *previous);
+    void on_table2_currentItemChanged(QTableWidgetItem *current, QTableWidgetItem *previous);
 
     void onConnectReminger();
 
     void on_comboPairs_activated(int);
+
+    void on_checkPause_toggled(bool checked);
+
+
+
+    void on_btnTask_clicked();
+
+    void on_btnPerson_clicked();
 
 private:
     Ui::MainWindow *ui;

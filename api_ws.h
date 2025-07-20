@@ -28,6 +28,7 @@ class ApiWS : public QWebSocket
     QTimer mPingTimer;
     QDateTime mLastPing, mLastPong;
     QDateTime mOrderbookLast;
+    bool mIsOrderbookPaused = false;
 
 public:
 
@@ -44,6 +45,8 @@ public:
     }
 
     void run();
+
+    void pauseOrderbook( bool is){ mIsOrderbookPaused = is; }
 
 private slots:
     void socketConnected();

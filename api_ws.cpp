@@ -10,6 +10,7 @@
 
 #define PING_TIMEOUT 25000
 #define ORDERBOOK_TIMEOUT 2000
+#define MAX_ORDERBOOK_LEVELS 50
 
 ApiWS::ApiWS(MainWindow *mainWindow) :
     mMainWindow(mainWindow)
@@ -150,6 +151,11 @@ void ApiWS::onMessage(const QString msg)
     }else
     if( channel == "books" ) {
 
+        // skip update if orderbook data is paused
+        if( mIsOrderbookPaused ) {
+            return;
+        }
+
         // Limit refresh of the orderbook
         QDateTime now = QDateTime::currentDateTime();
         QDateTime expired = mOrderbookLast.addMSecs(ORDERBOOK_TIMEOUT);
@@ -164,6 +170,22 @@ void ApiWS::onMessage(const QString msg)
         QJsonArray bids = obj["bids"].toArray();
 
         QList<QStringList> orderbook;
+
+        // Cut both arrays to specified
+        auto cutJsonArray = [](QJsonArray& a, int count) {
+            if( a.count() >= count ) {
+                return;
+            }
+
+            QJsonArray newArray;
+            for( int i = 0; i < count; i++) {
+                newArray.append( a[i] );
+            }
+        };
+
+        cutJsonArray(asks, MAX_ORDERBOOK_LEVELS);
+        cutJsonArray(bids, MAX_ORDERBOOK_LEVELS);
+
 
         const int rows = asks.count() > bids.count() ? asks.count() : bids.count();
 

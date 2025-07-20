@@ -11,6 +11,7 @@ CONFIG += c++17
 SOURCES += \
     api_rest.cpp \
     api_ws.cpp \
+    dialogabout.cpp \
     focusanim.cpp \
     main.cpp \
     mainwindow.cpp
@@ -19,10 +20,12 @@ HEADERS += \
     api_rest.h \
     api_ws.h \
     defines.h \
+    dialogabout.h \
     focusanim.h \
     mainwindow.h
 
 FORMS += \
+    dialogabout.ui \
     focusanim.ui \
     mainwindow.ui
 

@@ -2,5 +2,9 @@
     <qresource prefix="/">
         <file>res/okx.svg</file>
         <file>res/icon.svg</file>
+        <file>res/task.pdf</file>
+        <file>res/pdf.svg</file>
+        <file>res/person.svg</file>
+        <file>res/ivan.jpg</file>
     </qresource>
 </RCC>

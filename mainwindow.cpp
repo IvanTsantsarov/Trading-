@@ -1,6 +1,9 @@
 #include <QTableWidget>
 #include <QTextEdit>
 #include <QTimer>
+#include <QDesktopServices>
+#include <QTemporaryFile>
+#include <QDir>
 
 #include "focusanim.h"
 
@@ -8,9 +11,11 @@
 
 #include "api_rest.h"
 #include "api_ws.h"
+#include "dialogabout.h"
 
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
+
 
 
 #define FOCUS_ANIM_DELAY 4000
@@ -283,13 +288,48 @@ void MainWindow::on_comboPairs_textActivated(const QString &pairName)
     setStatus( QString("Selected pair: %1").arg(pairName) );
 }
 
-
+///
+/// \brief MainWindow::on_table1_currentItemChanged - Called when user selects an item from table 1
+/// \param current
+/// \param previous
+///
 void MainWindow::on_table1_currentItemChanged(QTableWidgetItem *current, QTableWidgetItem *previous)
 {
     if( !current) {
         return;
     }
 }
+
+///
+/// \brief MainWindow::on_table2_currentItemChanged - Called when user selects an item from table 1
+/// \param current
+/// \param previous
+/// It shows spread between ask and bid of the selected line
+void MainWindow::on_table2_currentItemChanged(QTableWidgetItem *current, QTableWidgetItem *previous)
+{
+    int row = ui->table2->currentRow();
+    if( row < 0) {
+        setStatus( "Orderbook line not selected.");
+        return;
+    }
+
+    bool isOk = true;
+
+    float bid = ui->table2->item(row, 1)->text().toFloat(&isOk);
+    if( !isOk) {
+        setStatus("BID missing.");
+        return;
+    }
+
+    float ask = ui->table2->item(row, 2)->text().toFloat(&isOk);
+    if( !isOk) {
+        setStatus("ASK missing.");
+        return;
+    }
+
+    setStatus( QString("Spread:%1").arg(ask - bid) );
+}
+
 
 void MainWindow::showEvent(QShowEvent *event)
 {
@@ -319,5 +359,41 @@ void MainWindow::onConnectReminger()
 void MainWindow::on_comboPairs_activated(int )
 {
     restartReminder();
+}
+
+
+void MainWindow::on_checkPause_toggled(bool checked)
+{
+    mApiWS->pauseOrderbook(checked);
+}
+
+
+#include <QFile>
+void MainWindow::on_btnTask_clicked()
+{
+    QFile pdfFile(":/res/task.pdf");
+    if (!pdfFile.open(QIODevice::ReadOnly)) {
+        qWarning("Failed to open PDF from resource");
+        return;
+    }
+
+    QTemporaryFile tempPdf;
+    tempPdf.setAutoRemove(false);
+    tempPdf.setFileTemplate(QDir::tempPath() + "/diadraw_task_XXXXXX.pdf");
+
+    if (tempPdf.open()) {
+        tempPdf.write(pdfFile.readAll());
+        tempPdf.close();
+
+        QDesktopServices::openUrl(QUrl::fromLocalFile(tempPdf.fileName()));
+    } else {
+        qWarning("Failed to create temporary PDF file");
+    }
+}
+
+void MainWindow::on_btnPerson_clicked()
+{
+    DialogAbout d(this);
+    d.exec();
 }
 
